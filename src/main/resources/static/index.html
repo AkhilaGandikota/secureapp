@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            background: url("images/secure.jpg") no-repeat center center;
+            background-size: cover;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: Arial;
+        }
+
+        .box {
+            background: rgba(0, 0, 0, 0.75);
+            color: white;
+            padding: 30px;
+            width: 320px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 0 20px cyan;
+        }
+
+        input {
+            width: 90%;
+            padding: 10px;
+            margin: 8px;
+            border-radius: 6px;
+            border: none;
+        }
+
+        button {
+            width: 95%;
+            padding: 12px;
+            background: #00f2fe;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        #msg {
+            margin-top: 10px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="box">
+
+    <h2>Register</h2>
+
+    <input id="fullname" placeholder="Full Name"><br>
+    <input id="email" placeholder="Email"><br>
+    <input id="username" placeholder="Username"><br>
+    <input id="password" type="password" placeholder="Password"><br>
+
+    <button onclick="register()">Register</button>
+
+    <button onclick="window.location.href='login.html'">Go to Login</button>
+    <p id="msg"></p>
+
+</div>
+
+<script>
+    function register() {
+
+        let fullname = document.getElementById("fullname");
+        let email = document.getElementById("email");
+        let username = document.getElementById("username");
+        let password = document.getElementById("password");
+        let msg = document.getElementById("msg");
+
+        // RESET styles
+        [fullname, email, username, password].forEach(i => {
+            i.style.border = "none";
+        });
+        msg.innerText = "";
+
+        // 🔴 EMPTY VALIDATION
+        if (fullname.value.trim() === "") {
+            fullname.value = "";
+            fullname.placeholder = "⚠ Enter Full Name";
+            fullname.style.border = "2px solid red";
+            return;
+        }
+
+        if (email.value.trim() === "") {
+            email.value = "";
+            email.placeholder = "⚠ Enter Email";
+            email.style.border = "2px solid red";
+            return;
+        }
+
+        // 🔴 EMAIL FORMAT
+        let emailPattern = /^[^ ]+@[^ ]+\.[a-z]{2,3}$/;
+        if (!email.value.match(emailPattern)) {
+            email.value = "";
+            email.placeholder = "⚠ Invalid Email (example@gmail.com)";
+            email.style.border = "2px solid red";
+            return;
+        }
+
+        if (username.value.trim() === "") {
+            username.value = "";
+            username.placeholder = "⚠ Enter Username";
+            username.style.border = "2px solid red";
+            return;
+        }
+
+        // 🔴 PASSWORD VALIDATION
+        let passPattern = /^(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).{6,}$/;
+        if (!password.value.match(passPattern)) {
+            password.value = "";
+            password.placeholder = "⚠ Weak Password";
+            password.style.border = "2px solid red";
+            return;
+        }
+
+        // ✅ SEND DATA
+        fetch("http://localhost:8080/auth/register", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                fullname: fullname.value,
+                email: email.value,
+                username: username.value,
+                password: password.value
+            })
+        })
+            .then(res => {
+                if (!res.ok) throw new Error("Registration failed");
+                return res.json();
+            })
+            .then(() => {
+                msg.style.color = "lightgreen";
+                msg.innerText = "✅ Registered Successfully";
+
+                // optional redirect after 1.5s
+                setTimeout(() => {
+                    window.location.href = "login.html";
+                }, 1500);
+            })
+            .catch(() => {
+                msg.style.color = "red";
+                msg.innerText = "❌ Registration failed (username/email may exist)";
+            });
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            background: url("images/secure.jpg") no-repeat center center;
+            background-size: cover;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: Arial;
+        }
+
+        .box {
+            background: rgba(0, 0, 0, 0.75);
+            color: white;
+            padding: 30px;
+            width: 320px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 0 20px cyan;
+        }
+
+        input {
+            width: 90%;
+            padding: 10px;
+            margin: 10px;
+            border-radius: 6px;
+            border: none;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 5px;
+            background: #00f2fe;
+            color: black;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #007bff;
+            color: white;
+        }
+
+        #result {
+            margin-top: 15px;
+            color: #00ffcc;
+            white-space: pre-line;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="box">
+
+    <h2>Read Message</h2>
+
+    <input id="id" placeholder="Message ID"><br>
+    <button onclick="getLatestId()">Get Latest ID</button>
+
+    <input id="user" placeholder="Username"><br>
+
+    <button onclick="read()">Read</button>
+
+    <p id="result"></p>
+
+</div>
+
+<script>
+
+    function getLatestId() {
+        fetch("http://localhost:8080/message/latest")
+            .then(res => res.text())
+            .then(id => {
+                document.getElementById("id").value = id;
+            })
+            .catch(() => {
+                document.getElementById("result").innerText = "❌ Error getting latest ID";
+            });
+    }
+
+    function read() {
+        let id = document.getElementById("id").value.trim();
+        let user = document.getElementById("user").value.trim();
+
+        if (id === "" || user === "") {
+            document.getElementById("result").innerText = "⚠ Enter ID and Username";
+            return;
+        }
+
+        fetch(`http://localhost:8080/message/read/${id}/${user}`)
+            .then(res => res.text())
+            .then(data => {
+
+                data = data.trim();
+
+                if (data.startsWith("FIRST:")) {
+                    let msg = data.substring(6);
+                    document.getElementById("result").innerText =
+                        " Message:\n" + msg +
+                        "\n\n Will be deleted if opened again";
+                }
+                else if (data === "DELETED") {
+                    document.getElementById("result").innerText =
+                        " Message deleted (opened twice)";
+                }
+                else {
+                    document.getElementById("result").innerText = data;
+                }
+
+            })
+            .catch(err => {
+                document.getElementById("result").innerText = "Error: " + err;
+            });
+    }
+</script>
+
+</body>
+</html>

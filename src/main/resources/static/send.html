@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+
+            background: url("images/secure.jpg") no-repeat center center;
+            background-size: cover;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            font-family: Arial;
+        }
+
+        .box {
+            background: rgba(0, 0, 0, 0.75);
+            color: white;
+
+            padding: 30px;
+            width: 320px;
+
+            border-radius: 12px;
+            text-align: center;
+
+            box-shadow: 0 0 20px cyan;
+        }
+
+        input {
+            width: 90%;
+            padding: 10px;
+            margin: 10px;
+            border-radius: 6px;
+            border: none;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+
+            background: #00f2fe;
+            color: black;
+
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #007bff;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="box">
+
+    <h2>Send Message</h2>
+
+    <input id="sender" placeholder="Sender"><br><br>
+    <input id="receiver" placeholder="Receiver"><br><br>
+    <input id="content" placeholder="Message"><br><br>
+
+    <button onclick="send()">Send</button>
+
+    <p id="msg"></p>  <!-- ✅ ADD THIS -->
+
+</div>
+
+<script>
+    function send() {
+        fetch("http://localhost:8080/message/send", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+                sender: document.getElementById("sender").value,
+                receiver: document.getElementById("receiver").value,
+                content: document.getElementById("content").value
+            })
+        })
+            .then(res => {
+                if(!res.ok) throw new Error("Send failed");
+                return res.json();
+            })
+            .then(data => {
+                document.getElementById("msg").innerText = "✅ Message sent successfully";
+            })
+            .catch(err => {
+                document.getElementById("msg").innerText = "❌ Error: " + err;
+            });
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login</title>
+
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            background: url("images/secure.jpg") no-repeat center center;
+            background-size: cover;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: Arial;
+        }
+
+        .box {
+            background: rgba(0, 0, 0, 0.75);
+            color: white;
+            padding: 30px;
+            width: 300px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 0 20px cyan;
+        }
+
+        input {
+            width: 90%;
+            padding: 10px;
+            margin: 10px;
+            border-radius: 6px;
+            border: none;
+        }
+
+        button {
+            width: 95%;
+            padding: 12px;
+            background: #00f2fe;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            margin-top: 10px;
+            cursor: pointer;
+        }
+
+        #msg {
+            margin-top: 10px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="box">
+    <h2>Login</h2>
+
+    <input id="username" placeholder="Username"><br>
+    <input id="password" type="password" placeholder="Password"><br>
+
+    <button onclick="login()">Login</button>
+    <button onclick="window.location.href='home.html'">Go to Home</button>
+
+    <p id="msg"></p>
+</div>
+
+<script>
+    function login() {
+
+        let username = document.getElementById("username");
+        let password = document.getElementById("password");
+        let msg = document.getElementById("msg");
+
+        // RESET styles & message
+        [username, password].forEach(i => i.style.border = "none");
+        msg.innerText = "";
+
+        // 🔴 EMPTY CHECK
+        if (username.value.trim() === "") {
+            username.value = "";
+            username.placeholder = "⚠ Enter Username";
+            username.style.border = "2px solid red";
+            return;
+        }
+
+        if (password.value.trim() === "") {
+            password.value = "";
+            password.placeholder = "⚠ Enter Password";
+            password.style.border = "2px solid red";
+            return;
+        }
+
+        fetch("http://localhost:8080/auth/login", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+                username: username.value,
+                password: password.value
+            })
+        })
+            .then(res => {
+                if (!res.ok) throw new Error("Login failed");
+                return res.json();
+            })
+            .then(data => {
+                // ✅ SUCCESS MESSAGE
+                msg.style.color = "lightgreen";
+                msg.innerText = "✅ Login Successful";
+
+                // Redirect to home after 1.5s
+                setTimeout(() => {
+                    window.location.href = "home.html";
+                }, 1500);
+            })
+            .catch(() => {
+                // ❌ SHOW ERROR INSIDE INPUT BOX
+                password.value = "";
+                password.placeholder = "❌ Wrong Password";
+                password.style.border = "2px solid red";
+
+                username.style.border = "2px solid red";
+
+                msg.style.color = "red";
+                msg.innerText = "❌ Login Failed. Check username or password";
+            });
+    }
+</script>
+
+</body>
+</html>
